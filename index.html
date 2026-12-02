@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Countries — 9 AM in IST &amp; Live INR Rates</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/countries-and-timezones@latest/dist/index.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased overflow-x-hidden">
+  <div class="max-w-6xl mx-auto px-3 py-4 sm:px-6 sm:py-8">
+    <!-- Mobile-first Header -->
+    <header class="mb-4 sm:mb-6">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
+            World Countries
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Languages, local 9 AM in IST &amp; live INR rates
+          </p>
+        </div>
+
+        <button
+          id="refreshBtn"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-medium shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <svg
+            id="refreshIcon"
+            class="w-4 h-4 shrink-0"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
+            />
+          </svg>
+          <span id="refreshLabel">Refresh</span>
+        </button>
+      </div>
+
+      <div id="lastUpdated" class="text-[11px] sm:text-xs text-slate-500 mt-1.5 truncate">
+        Loading rates...
+      </div>
+    </header>
+
+    <!-- Mobile-first Controls Bar -->
+    <section class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-5 shadow-sm flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3">
+      <div class="relative flex-1 min-w-0">
+        <svg
+          class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search country, language, currency..."
+          class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        />
+      </div>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <label for="sortSelect" class="sr-only">Sort by</label>
+        <select
+          id="sortSelect"
+          class="flex-1 md:flex-none min-w-0 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="country-asc">Sort: Country (A → Z)</option>
+          <option value="country-desc">Sort: Country (Z → A)</option>
+          <option value="rate-desc">Sort: 1 Currency in INR (High → Low)</option>
+          <option value="rate-asc">Sort: 1 Currency in INR (Low → High)</option>
+          <option value="currency-asc">Sort: Currency Code (A → Z)</option>
+          <option value="currency-desc">Sort: Currency Code (Z → A)</option>
+          <option value="ist-asc">Sort: 9 AM IST (Earliest → Latest)</option>
+          <option value="ist-desc">Sort: 9 AM IST (Latest → Earliest)</option>
+        </select>
+
+        <span id="rowCount" class="shrink-0 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-2 rounded-lg whitespace-nowrap">
+          0
+        </span>
+      </div>
+    </section>
+
+    <!-- Error Banner -->
+    <div
+      id="errorBanner"
+      class="hidden mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm text-red-800"
+      role="alert"
+    ></div>
+
+    <!-- Mobile-first Compact Cards (visible on mobile & small tablets, zero horizontal scroll) -->
+    <section id="cardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:hidden" aria-label="Countries list">
+      <div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
+        Loading countries and live exchange rates...
+      </div>
+    </section>
+
+    <!-- Desktop Table (md and up, fits without horizontal scroll) -->
+    <section class="hidden md:block bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-left border-collapse table-auto">
+        <thead>
+          <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+            <th class="py-3 px-3 lg:px-4">
+              <button type="button" data-sort-col="country" class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
+                <span>Country</span>
+                <span class="sort-indicator text-indigo-600"></span>
+              </button>
+            </th>
+            <th class="py-3 px-3 lg:px-4">Official language(s)</th>
+            <th class="py-3 px-3 lg:px-4">
+              <button type="button" data-sort-col="ist" class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
+                <span>9 AM local = IST</span>
+                <span class="sort-indicator text-indigo-600"></span>
+              </button>
+            </th>
+            <th class="py-3 px-3 lg:px-4">
+              <button type="button" data-sort-col="currency" class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
+                <span>Currency</span>
+                <span class="sort-indicator text-indigo-600"></span>
+              </button>
+            </th>
+            <th class="py-3 px-3 lg:px-4 text-right">
+              <button type="button" data-sort-col="rate" class="inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                <span>1 currency in INR</span>
+                <span class="sort-indicator text-indigo-600"></span>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="countriesBody" class="divide-y divide-slate-100 text-sm">
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-500">
+              Loading countries and live exchange rates...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="mt-4 text-[11px] sm:text-xs text-slate-500">
+      <p>
+        Sources:
+        <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer" class="underline hover:text-slate-700">world-countries</a>,
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" class="underline hover:text-slate-700">ExchangeRate-API</a>
+        &amp;
+        <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noreferrer" class="underline hover:text-slate-700">Currency API</a>.
+      </p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
